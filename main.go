@@ -68,13 +68,40 @@ func Fight(h1, h2 *Hero) {
 func main() {
 	fmt.Println("АРЕНА ГЕРОЕВ")
 
-	h1 := Hero{Name: "Лучник", HP: 60, DamageBase: 30, Inventory: map[string]int{"Зелье": 1}}
-	h2 := Hero{Name: "Воин", HP: 150, DamageBase: 15, Inventory: map[string]int{"Зелье": 2}}
+	heroes := []Hero{
+		{Name: "Лучник", HP: 60, DamageBase: 30, Inventory: map[string]int{"Зелье": 1}},
+		{Name: "Воин", HP: 150, DamageBase: 15, Inventory: map[string]int{"Зелье": 2}},
+		{Name: "Маг", HP: 70, DamageBase: 35, Inventory: map[string]int{"Зелье": 1}},
+		{Name: "Жнец", HP: 100, DamageBase: 20, Inventory: map[string]int{"Зелье": 1}},
+	}
+	for i, hero := range heroes {
+		fmt.Printf("%d ", i+1)
+		hero.PrintInfo()
+	}
 
-	h1.PrintInfo()
-	h2.PrintInfo()
+	var choice1, choice2 int
+	fmt.Println(" ")
+	fmt.Print("Выберите номер первого героя:")
+	_, err := fmt.Scan(&choice1)
+	if err != nil || choice1 < 1 || choice1 > len(heroes) {
+		fmt.Println("Ошибка: нужно ввести корректный номер героя из списка!")
+		return
+	}
+
+	fmt.Print("Выберите номер второго героя:")
+	_, err2 := fmt.Scan(&choice2)
+	if err2 != nil || choice2 < 1 || choice2 > len(heroes) {
+		fmt.Println("Ошибка: нужно ввести корректный номер героя из списка!")
+		return
+	}
+
+	if choice1 == choice2 {
+		fmt.Println("Ошибка: Выбран один и тот же герой")
+		return
+	}
 
 	fmt.Println(" ")
 	fmt.Println("БОЙ!")
-	Fight(&h1, &h2)
+
+	Fight(&heroes[choice1-1], &heroes[choice2-1])
 }
