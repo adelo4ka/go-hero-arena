@@ -12,24 +12,54 @@ type Hero struct {
 	Inventory  map[string]int
 }
 
+type Fighter interface {
+	GetName() string
+	IsAlive() bool
+	TakeDamage(amount int)
+	MakeMove(target Fighter)
+	PrintInfo()
+	GetHP() int
+}
+
 func (h Hero) PrintInfo() {
 	fmt.Printf("Герой: %s / Здоровье: %d / Базовый урон: %d\n", h.Name, h.HP, h.DamageBase)
 }
 
-func (h Hero) Attack(target *Hero) {
-	damage := h.DamageBase
-	if rand.IntN(100) < 25 {
-		damage *= 2
-		fmt.Println(" ")
-		fmt.Print("КРИТИЧЕСКИЙ УРОН!")
+func (h Hero) GetName() string {
+	return h.Name
+}
 
+func (h Hero) GetHP() int {
+	return h.HP
+}
+
+func (h Hero) IsAlive() bool {
+	return h.HP > 0
+}
+
+func (h *Hero) TakeDamage(amount int) {
+	h.HP -= amount
+
+	if h.HP < 0 {
+		h.HP = 0
 	}
-	target.HP = target.HP - damage
-	if target.HP < 0 {
-		target.HP = 0
+}
+
+func (h *Hero) MakeMove(target Fighter) {
+	if h.HP <= 40 && h.Inventory["Зелье"] > 0 {
+		h.Heal()
+	} else {
+		damage := h.DamageBase
+		if rand.IntN(100) < 25 {
+			damage *= 2
+			fmt.Println(" ")
+			fmt.Print("КРИТИЧЕСКИЙ УРОН!")
+
+		}
+		target.TakeDamage(damage)
+		fmt.Println(" ")
+		fmt.Printf("Герой: %s аттакует героя: %s / Урон: %d / У героя: %s осталось HP: %d\n", h.Name, target.GetName(), damage, target.GetName(), target.GetHP())
 	}
-	fmt.Println(" ")
-	fmt.Printf("Герой: %s аттакует героя: %s / Урон: %d / У героя: %s осталось HP: %d\n", h.Name, target.Name, damage, target.Name, target.HP)
 }
 
 func (h *Hero) Heal() {
@@ -41,26 +71,22 @@ func (h *Hero) Heal() {
 	}
 }
 
-func Fight(h1, h2 *Hero) {
+func Fight(f1, f2 Fighter) {
 	for {
-		if h1.HP <= 0 {
+		if !f1.IsAlive() {
 			fmt.Println(" ")
-			fmt.Println("Бой окончен! Победитель:", h2.Name)
+			fmt.Println("Бой окончен! Победитель:", f2.GetName())
 			break
-		} else if h1.HP <= 40 && h1.Inventory["Зелье"] > 0 {
-			h1.Heal()
 		} else {
-			h1.Attack(h2)
+			f1.MakeMove(f2)
 		}
 
-		if h2.HP <= 0 {
+		if !f2.IsAlive() {
 			fmt.Println(" ")
-			fmt.Println("Бой окончен! Победитель:", h1.Name)
+			fmt.Println("Бой окончен! Победитель:", f1.GetName())
 			break
-		} else if h2.HP <= 40 && h2.Inventory["Зелье"] > 0 {
-			h2.Heal()
 		} else {
-			h2.Attack(h1)
+			f2.MakeMove(f1)
 		}
 	}
 }
